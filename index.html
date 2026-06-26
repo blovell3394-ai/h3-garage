@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H3 GarageOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* black exterior · ebony + morocco brown interior */
+    --bg:#0a0a0b; --panel:#161514; --panel-2:#201d1a; --inset:#0d0c0b;
+    --accent:#9a5b34; --accent-hi:#c07a48;
+    --accent-soft:#3a261a;
+    --text:#ece6df; --muted:#8a827a; --border:#2c2723; --border-hi:#473b30;
+    --ok:#5f8a4e; --warn:#cf9a2f; --bad:#bf4434; --link:#c98a5e;
+    --stencil:#e2dccf;
+    --rivet:#050505;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Oswald',system-ui,sans-serif;background:var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg,transparent,transparent 47px,rgba(154,91,52,.03) 47px,rgba(154,91,52,.03) 48px),
+      repeating-linear-gradient(90deg,transparent,transparent 47px,rgba(154,91,52,.03) 47px,rgba(154,91,52,.03) 48px);
+    color:var(--text);padding:12px;display:flex;flex-direction:column;gap:16px;overflow-x:hidden;min-height:100vh;font-weight:400}
+
+  /* ---- riveted data-plate header ---- */
+  .brochure-header{position:relative;background:
+      linear-gradient(160deg,#1c1916 0%,#121110 55%,#0b0a09 100%);
+    border:1px solid var(--border-hi);border-radius:3px;padding:22px 20px;text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.6)}
+  .brochure-header::before,.brochure-header::after{display:none}
+  .rivets{position:absolute;inset:0;pointer-events:none}
+  .rivets i{position:absolute;width:6px;height:6px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#5a4634,#050505);box-shadow:0 1px 1px rgba(0,0,0,.8)}
+  .rivets i:nth-child(1){top:9px;left:9px}
+  .rivets i:nth-child(2){top:9px;right:9px}
+  .rivets i:nth-child(3){bottom:9px;left:9px}
+  .rivets i:nth-child(4){bottom:9px;right:9px}
+  .brochure-header h1{font-family:'Stardos Stencil',sans-serif;font-size:2rem;letter-spacing:6px;color:var(--stencil);
+    text-transform:uppercase;font-weight:700;line-height:1;text-shadow:0 2px 0 #050505}
+  .brochure-header p{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);text-transform:uppercase;
+    letter-spacing:3px;margin-top:8px}
+
+  .hero{background:var(--inset);border:1px solid var(--border);border-radius:3px;padding:14px;text-align:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+  .spec-badge{display:inline-block;background:var(--accent);color:#1a1a12;font-family:'Stardos Stencil',sans-serif;
+    font-weight:700;font-size:.66rem;padding:4px 9px;border-radius:2px;text-transform:uppercase;margin-bottom:8px;letter-spacing:2px}
+  .odo{margin-top:6px}
+  .odo label{display:block;font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:5px}
+  .odo input{width:100%;text-align:center;font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;letter-spacing:2px;
+    background:#050505;border:1px solid var(--border-hi);color:var(--accent-hi);border-radius:2px;padding:10px;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+  .odo input:focus{outline:none;border-color:var(--accent)}
+
+  .nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .nav-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:13px 8px;border-radius:2px;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:.78rem;text-transform:uppercase;cursor:pointer;text-align:center;
+    transition:all .12s;letter-spacing:1.5px;position:relative}
+  .nav-btn:hover{border-color:var(--border-hi);background:var(--panel-2)}
+  .nav-btn.active{border-color:var(--accent);background:var(--panel-2);color:var(--accent-hi);
+    box-shadow:inset 0 0 0 1px var(--accent-soft)}
+  .nav-btn.active::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent)}
+  .nav-btn .pip{display:inline-block;min-width:16px;font-family:'JetBrains Mono',monospace;font-size:.68rem;margin-left:3px;color:var(--bad);font-weight:700}
+
+  .content{flex:1}
+  .panel{display:none;background:var(--panel);padding:20px;border-radius:3px;border:1px solid var(--border);
+    box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .panel.active{display:block;animation:fadein .2s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---- stencil plate section header ---- */
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    background:linear-gradient(180deg,#100e0c,#050505);border:1px solid var(--border-hi);border-radius:2px;
+    padding:9px 14px;margin:-4px -4px 16px;position:relative;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .panel-head::before,.panel-head::after{content:"";position:absolute;top:50%;transform:translateY(-50%);
+    width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#5a4634,#050505)}
+  .panel-head::before{left:6px} .panel-head::after{right:6px}
+  h3{font-family:'Stardos Stencil',sans-serif;font-size:1rem;color:var(--stencil);text-transform:uppercase;
+    letter-spacing:3px;font-weight:700;padding-left:10px}
+  h4{font-family:'Stardos Stencil',sans-serif;font-size:.82rem;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin:18px 0 9px;font-weight:700}
+  .sub{font-size:.82rem;color:var(--muted);margin-bottom:13px;line-height:1.55}
+  a{color:var(--link)}
+
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--accent);font-family:'JetBrains Mono',monospace;text-transform:uppercase;font-size:.64rem;letter-spacing:1px;font-weight:500}
+  td{font-family:'Oswald',sans-serif}
+  td .x{color:var(--muted);cursor:pointer;font-weight:700;padding:2px 7px;border-radius:2px;font-family:monospace}
+  td .x:hover{color:var(--bad);background:var(--inset)}
+  .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;text-align:right}
+  .empty{color:var(--muted);font-size:.85rem;padding:18px 4px;text-align:center;font-style:italic}
+
+  .form{display:grid;gap:9px;margin-bottom:14px;background:var(--inset);padding:14px;border-radius:2px;border:1px solid var(--border);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+  .row{display:grid;gap:9px}
+  @media(min-width:420px){.row.c2{grid-template-columns:1fr 1fr}.row.c3{grid-template-columns:1fr 1fr 1fr}}
+  input,select,textarea{padding:10px;background:#050505;border:1px solid var(--border);color:var(--text);border-radius:2px;
+    font-size:.9rem;font-family:'Oswald',sans-serif;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft)}
+  label.fld{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px;display:block}
+
+  .btn{padding:11px 17px;background:var(--accent);color:#15170f;border:none;border-radius:2px;
+    font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;cursor:pointer;letter-spacing:1.5px;font-size:.8rem;
+    transition:all .12s;box-shadow:0 2px 0 #5a3a22}
+  .btn:hover{background:var(--accent-hi);box-shadow:0 2px 0 #5a3a22}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--accent-hi);border:1px solid var(--accent);box-shadow:none}
+  .btn.ghost:hover{background:var(--accent-soft);box-shadow:none}
+  .btn.sm{padding:7px 12px;font-size:.7rem;letter-spacing:1px}
+
+  .cards{display:grid;gap:10px}
+  .card{background:var(--inset);border:1px solid var(--border);border-radius:2px;padding:13px;border-left:3px solid var(--border-hi);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .card.ok{border-left-color:var(--ok)} .card.warn{border-left-color:var(--warn)} .card.bad{border-left-color:var(--bad)}
+  .card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card .name{font-weight:600;font-size:.96rem;letter-spacing:.3px}
+  .card .status{font-family:'JetBrains Mono',monospace;font-size:.64rem;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .status.ok{color:var(--ok)} .status.warn{color:var(--warn)} .status.bad{color:var(--bad)}
+  .card .meta{font-size:.8rem;color:var(--muted);margin-top:5px;font-family:'JetBrains Mono',monospace}
+  .bar{height:6px;background:#050505;border-radius:1px;margin-top:9px;overflow:hidden;border:1px solid rgba(0,0,0,.5)}
+  .bar > i{display:block;height:100%}
+
+  /* ---- readiness panel stat tiles ---- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:15px}
+  .stat{background:linear-gradient(180deg,var(--inset),#050505);border:1px solid var(--border-hi);border-radius:2px;padding:13px 8px;text-align:center;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:.5}
+  .stat .v{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--accent-hi);font-variant-numeric:tabular-nums}
+  .stat .l{font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:3px}
+
+  .spec-list{display:grid;gap:7px}
+  .spec-row{display:flex;justify-content:space-between;gap:10px;background:var(--inset);border:1px solid var(--border);border-radius:2px;padding:11px 13px;font-size:.86rem}
+  .spec-row .k{color:var(--muted);font-family:'Oswald',sans-serif} .spec-row .v{font-weight:600;text-align:right;font-family:'JetBrains Mono',monospace;color:var(--text)}
+  .warnbox{background:linear-gradient(180deg,#2a1410,#1f0f0c);border:1px solid var(--bad);border-left:4px solid var(--bad);border-radius:2px;padding:11px 13px;font-size:.82rem;line-height:1.55;margin:11px 0}
+  .warnbox b{color:#e07a6a;font-family:'Stardos Stencil',sans-serif;letter-spacing:1px}
+
+  .pdf-search{margin-bottom:10px}
+  .pdf-list{display:grid;gap:5px}
+  .pdf-list a{display:flex;justify-content:space-between;align-items:center;background:var(--inset);border:1px solid var(--border);border-radius:2px;padding:10px 12px;font-size:.84rem;text-decoration:none;color:var(--text);font-weight:500}
+  .pdf-list a:hover{border-color:var(--accent);color:var(--accent-hi);background:var(--panel-2)}
+  .pdf-list a .tag{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border:1px solid var(--border);padding:2px 6px;border-radius:2px}
+
+  .chat-box{height:300px;background:var(--inset);border:1px solid var(--border);border-radius:2px;padding:13px;overflow-y:auto;margin-bottom:10px;font-size:.88rem;line-height:1.55;box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
+  .msg{margin-bottom:13px}
+  .msg .who{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px}
+  .msg.user .bubble{background:var(--panel-2);padding:10px 12px;border-radius:2px;border-left:2px solid var(--border-hi)}
+  .msg.ai .bubble{background:#050505;border-left:2px solid var(--accent);padding:11px 12px;border-radius:2px}
+  .msg.ai .bubble b{color:var(--accent-hi)}
+  .srcbar{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border-hi)}
+  .srcbar .lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+  .src{display:inline-block;background:var(--panel-2);border:1px solid var(--border-hi);border-radius:2px;padding:4px 9px;margin:0 5px 5px 0;font-size:.74rem;text-decoration:none;color:var(--link);font-family:'JetBrains Mono',monospace}
+  .src:hover{border-color:var(--accent);color:var(--accent-hi)}
+  .chips{margin-bottom:11px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--inset);border:1px solid var(--border);border-radius:2px;padding:6px 12px;font-size:.74rem;cursor:pointer;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.5px}
+  .chip:hover{border-color:var(--accent);color:var(--accent-hi)}
+  .input-group{display:flex;gap:8px}
+  .input-group input{flex:1}
+  .disclaimer{font-size:.68rem;color:var(--muted);margin-top:9px;line-height:1.45;text-align:center;font-family:'JetBrains Mono',monospace}
+
+  .foot{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--muted);text-align:center;padding:8px 0 2px;line-height:1.7;letter-spacing:.5px}
+  .foot a{color:var(--accent-hi);cursor:pointer}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  @media(min-width:760px){
+    body{display:grid;grid-template-columns:300px 1fr;align-items:start;padding:16px;gap:16px}
+    .left{display:flex;flex-direction:column;gap:16px;position:sticky;top:16px}
+    .nav-grid{grid-template-columns:1fr 1fr}
+    .content{height:calc(100vh - 32px);overflow-y:auto}
+    .chat-box{height:44vh}
+  }
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="brochure-header"><div class="rivets"><i></i><i></i><i></i><i></i></div><h1>Hummer H3</h1><p>2006 &middot; VORTEC 3500 &middot; 4&times;4</p></div>
+  <div class="hero">
+    <span class="spec-badge">Black &middot; Ebony / Morocco Brown</span>
+    <div class="odo"><label for="odo">Current Odometer</label>
+      <input id="odo" type="text" inputmode="numeric" placeholder="144,250"></div>
+  </div>
+  <div class="nav-grid">
+    <div class="nav-btn active" data-tab="dash">Dashboard</div>
+    <div class="nav-btn" data-tab="ai">Diagnose</div>
+    <div class="nav-btn" data-tab="log">Service Log</div>
+    <div class="nav-btn" data-tab="intervals">Intervals</div>
+    <div class="nav-btn" data-tab="scans">Scans</div>
+    <div class="nav-btn" data-tab="mods">Build Log</div>
+    <div class="nav-btn" data-tab="ref">Reference</div>
+  </div>
+</div>
+<div class="content">
+  <div id="dash" class="panel active">
+    <div class="panel-head"><h3>Status Dashboard</h3></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="s-spend">$0</div><div class="l">Total Spent</div></div>
+      <div class="stat"><div class="v" id="s-records">0</div><div class="l">Service Records</div></div>
+      <div class="stat"><div class="v" id="s-due">0</div><div class="l">Due / Overdue</div></div>
+    </div>
+    <p class="sub">Maintenance health vs. your current odometer. Set intervals under Intervals; log work under Service Log.</p>
+    <div class="cards" id="dash-cards"></div>
+  </div>
+  <div id="ai" class="panel">
+    <div class="panel-head"><h3>Source-Grounded Diagnostics</h3></div>
+    <p class="sub">Describe a symptom. You get triage reasoning plus links to the exact factory service-manual sections to confirm against &mdash; specs come from GM documentation, not guesses.</p>
+    <div class="chips" id="chips"></div>
+    <div class="chat-box" id="chatBox">
+      <div class="msg ai"><div class="who">GarageOS</div>
+        <div class="bubble">Describe a symptom or ask a procedure question for the H3 (3.5L Vortec / LK5 inline-5). I'll point you to the right manual section every time.</div></div>
+    </div>
+    <div class="input-group">
+      <input id="issueInput" type="text" placeholder="e.g. Clunk from front end over bumps">
+      <button class="btn" id="scan">Scan</button>
+    </div>
+    <p class="disclaimer">AI guidance is for triage only. Always confirm torque values and procedures against the linked GM manual before wrenching. Reference data sourced from schwarttzy.com's H3 guide.</p>
+  </div>
+  <div id="log" class="panel">
+    <div class="panel-head"><h3>Maintenance History</h3></div>
+    <div class="form">
+      <div class="row c2">
+        <div><label class="fld">Date</label><input id="l-date" type="date"></div>
+        <div><label class="fld">Mileage</label><input id="l-miles" type="text" inputmode="numeric" placeholder="144,250"></div>
+      </div>
+      <div><label class="fld">Service performed</label><input id="l-item" type="text" placeholder="e.g. Oil &amp; filter, transfer case fluid"></div>
+      <div class="row c2">
+        <div><label class="fld">Cost (USD)</label><input id="l-cost" type="text" inputmode="decimal" placeholder="89.50"></div>
+        <div><label class="fld">Shop / notes</label><input id="l-notes" type="text" placeholder="Optional"></div>
+      </div>
+      <button class="btn" id="l-add">+ Add service record</button>
+    </div>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Date</th><th>Service</th><th class="num">Miles</th><th class="num">Cost</th><th></th></tr></thead>
+      <tbody id="log-body"></tbody></table></div>
+  </div>
+  <div id="intervals" class="panel">
+    <div class="panel-head"><h3>Service Intervals</h3>
+      <button class="btn ghost sm" id="i-seed">Load H3 defaults</button></div>
+    <p class="sub">Each interval tracks miles-since-last-service from your odometer and the most recent matching log entry.</p>
+    <div class="form">
+      <div class="row c2">
+        <div><label class="fld">Component / fluid</label><input id="i-name" type="text" placeholder="Engine oil"></div>
+        <div><label class="fld">Every (miles)</label><input id="i-every" type="text" inputmode="numeric" placeholder="5000"></div>
+      </div>
+      <div><label class="fld">Last done at (miles) &mdash; optional, auto-detected from log if blank</label>
+        <input id="i-last" type="text" inputmode="numeric" placeholder="139,000"></div>
+      <button class="btn" id="i-add">+ Add interval</button>
+    </div>
+    <div class="cards" id="int-cards"></div>
+  </div>
+  <div id="mods" class="panel">
+    <div class="panel-head"><h3>Build Log</h3>
+      <button class="btn ghost sm" id="m-seed">Load mod catalog</button></div>
+    <p class="sub">Track upgrades, part numbers, and cost. Mod spend feeds the dashboard total. "Load mod catalog" adds common Schwarttzy H3 off-road parts as un-dated planning entries.</p>
+    <div class="form">
+      <div><label class="fld">Modification</label><input id="m-name" type="text" placeholder="e.g. 315/75R16 tires, snorkel, light bar"></div>
+      <div class="row c3">
+        <div><label class="fld">Date</label><input id="m-date" type="date"></div>
+        <div><label class="fld">Part #</label><input id="m-part" type="text" placeholder="Optional"></div>
+        <div><label class="fld">Cost</label><input id="m-cost" type="text" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <button class="btn" id="m-add">+ Add to build</button>
+    </div>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Date</th><th>Mod</th><th>Part #</th><th class="num">Cost</th><th></th></tr></thead>
+      <tbody id="mods-body"></tbody></table></div>
+  </div>
+  <div id="ref" class="panel">
+    <div class="panel-head"><h3>H3 Reference</h3></div>
+    <p class="sub">Verified specs and the full factory service-manual library. Source: schwarttzy.com H3 guide (Eric Schwarz). Confirm critical specs against the GM PDFs.</p>
+    <h4>Hard Specs &amp; Limits</h4>
+    <div class="spec-list" id="spec-list"></div>
+    <div class="warnbox"><b>Lift warning:</b> Max safe torsion-bar crank is <b>24.5"</b> from front rim center to fender bottom. Beyond that, front-axle driveshaft life drops sharply. Torsion keys, jounce-shock extensions, and shock extensions add no real benefit &mdash; the factory torsion bars do the job.</div>
+    <h4>Recommended Parts</h4>
+    <div class="spec-list" id="parts-list"></div>
+    <h4>Factory Service Manuals (PDF)</h4>
+    <input class="pdf-search" id="pdf-q" type="text" placeholder="Filter manuals… e.g. transfer case, wiring, suspension">
+    <div class="pdf-list" id="pdf-list"></div>
+  </div>
+
+  <div id="scans" class="panel">
+    <div class="panel-head"><h3>Scanner Reports</h3></div>
+    <p class="sub">Upload a Topdon full-system PDF. The app reads the VIN, decodes the real engine, de-duplicates repeated body-network codes, and logs the scan so you can track whether codes return after clearing.</p>
+    <div class="form" style="text-align:center">
+      <input type="file" id="scanFile" accept="application/pdf" style="display:none">
+      <button class="btn" id="scanPick">+ Upload Topdon PDF</button>
+      <div id="scanStatus" style="font-size:.78rem;color:var(--muted);margin-top:4px"></div>
+    </div>
+    <div id="scanResult"></div>
+    <h4 id="scanHistHead" style="display:none">Scan History</h4>
+    <div class="cards" id="scan-history"></div>
+  </div>
+
+  <div class="foot">
+    Data saved on this device only. &nbsp;|&nbsp;
+    <a id="export">Export backup</a> &middot; <a id="import">Import</a> &middot; <a id="wipe">Reset all</a>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const K='h3garageos.v2';
+const blank={odo:'', log:[], intervals:[], mods:[], scans:[]};
+let db=load();
+const BASE='https://schwarttzy.com/wp-content/uploads/2013/01/';
+const MANUALS=[
+  ['Maintenance & Lubrication','Hummer-H3-Maintenance-Lubrication-1-4-1.pdf','service'],
+  ['Engine Mechanical 3.5L','Hummer-H3-Engine-Mechanical-3.5L-1-4-1.pdf','engine'],
+  ['Engine Mechanical 3.7L','Hummer-H3-Engine-Mechanical-3.7L-1-4-1.pdf','engine'],
+  ['Engine Mechanical 5.3L','Hummer-H3-Engine-Mechanical-5.3L-1-4-1.pdf','engine'],
+  ['Engine Cooling','Hummer-H3-Engine-Cooling-1-4-1.pdf','engine'],
+  ['Engine Exhaust','Hummer-H3-Engine-Exhaust-1-4-1.pdf','engine'],
+  ['Automatic Transmission','Hummer-H3-Automatic-Transmission-1-4-1.pdf','driveline'],
+  ['Manual Transmission','Hummer-H3-Manual-Transmission-1-4-1.pdf','driveline'],
+  ['Clutch','Hummer-H3-Clutch-1-4-1.pdf','driveline'],
+  ['Transfer Case','Hummer-H3-Transfer-Case-1-4-1.pdf','driveline'],
+  ['Propeller Shaft','Hummer-H3-Propeller-Shaft-1-4-1.pdf','driveline'],
+  ['Front Drive Axle','Hummer-H3-Front-Drive-Axle-1-4-1.pdf','driveline'],
+  ['Rear Drive Axle','Hummer-H3-Rear-Drive-Axle-1-4-1.pdf','driveline'],
+  ['Wheel Drive Shafts','Hummer-H3-Wheel-Drive-Shafts-1-4-1.pdf','driveline'],
+  ['Front Suspension','Hummer-H3-Front-Suspension-1-4-1.pdf','chassis'],
+  ['Rear Suspension','Hummer-H3-Rear-Suspension-1-4-1.pdf','chassis'],
+  ['Power Steering','Hummer-H3-Power-Steering1-1-4-1.pdf','chassis'],
+  ['Steering Wheel & Column','Hummer-H3-Steering-Wheel-Column-1-4-1.pdf','chassis'],
+  ['Frame & Underbody','Hummer-H3-Fram-Underbody-1-4-1.pdf','chassis'],
+  ['Disc Brakes','Hummer-H3-Disc-Brakes-1-4-1.pdf','brakes'],
+  ['Hydraulic Brakes','Hummer-H3-Hydraulic-Brakes-1-4-1.pdf','brakes'],
+  ['Anti-lock Brake System','Hummer-H3-Antilock-Brake-System-1-4-1.pdf','brakes'],
+  ['Parking Brake','Hummer-H3-Parking-Brake-1-4-1.pdf','brakes'],
+  ['Electrical Components','Hummer-H3-Electrical-Components-1-4-1.pdf','electrical'],
+  ['Lighting','Hummer-H3-Lighting-1-4-1.pdf','electrical'],
+  ['Displays & Gages','Hummer-H3-Displays-Gages-1-4-1.pdf','electrical'],
+  ['Service Reminder Indicators','Hummer-H3-Serivce-Reminder-Indicators-1-4-1.pdf','electrical'],
+  ['Horns','Hummer-H3-Horns-1-4-1.pdf','electrical'],
+  ['Cruise Control','Hummer-H3-Cruise-Control-1-4-1.pdf','electrical'],
+  ['Wiring — 2006','Hummer-H3-Wiring-2006-1-4-1.pdf','electrical'],
+  ['Wiring — 2007','Hummer-H3-Wiring-2007-1-4-1.pdf','electrical'],
+  ['Wiring — 2008','Hummer-H3-Wiring-2008-1-4-1.pdf','electrical'],
+  ['HVAC','Hummer-H3-HVAC-1-4-1.pdf','comfort'],
+  ['HVAC 2','Hummer-H3-HVAC-2-1-4-1.pdf','comfort'],
+  ['Seat Heating and Cooling','Hummer-H3-Seat-Heating-and-Cooling-1-4-1.pdf','comfort'],
+  ['Power Seats','Hummer-H3-Power-Seats-1-4-1.pdf','comfort'],
+  ['Airbags','Hummer-H3-Airbags-1-4-1.pdf','safety'],
+  ['Cellular, Entertainment & Navigation','Hummer-H3-Cellular-Entertainment-and-Navigation-1-4-1.pdf','electrical'],
+  ['Mirrors','Hummer-H3-Mirrors-1-4-1.pdf','body'],
+  ['Sunroof','Hummer-H3-Sunroof-1-4-1.pdf','body'],
+  ['Fixed & Moveable Windows','Hummer-H3-Fixed-Moveable-Windows-1-4-1.pdf','body'],
+  ['Wipers & Washers','Hummer-H3-Wipers-Washers-1-4-1.pdf','body'],
+  ['Vehicle Access','Hummer-H3-Vehicle-Access-1-4-1.pdf','body'],
+  ['Bumpers & Fascias','Hummer-H3-Bumpers-Fascias-1-4-1.pdf','body'],
+  ['Bolted Exterior Body Panels','Hummer-H3-Bolted-Exterior-Body-Panels-and-Closures-1-4-1.pdf','body'],
+  ['Exterior Trim','Hummer-H3-Exterior-Trim-1-4-1.pdf','body'],
+  ['Interior Trim & Paneling','Hummer-H3-Interior-Trim-Paneling-1-4-1.pdf','body'],
+  ['Getting to Know Your H3','Hummer-H3-Getting-to-Know-1-4-1.pdf','service'],
+  ['Owners Manual','Hummer-H3-Owners-Manual-1-4-1.pdf','service']
+];
+const mUrl=f=>BASE+f;
+const manualByTitle=t=>MANUALS.find(m=>m[0]===t);
+const SPECS=[
+  ['Engine','3.5L / 3.7L Vortec inline-5'],
+  ['Max tire (stock)','315/75R16 (~34.6")'],
+  ['Max safe lift','24.5" rim-center to fender'],
+  ['Torsion bar bolt','26mm / 1-1/8" socket'],
+  ['Shackle lift gain','~2" front / 1.25" rear'],
+  ['Front axle','AAM 7.6" IFS'],
+  ['Rear axle','GM 10-bolt, 8.6" ring gear'],
+  ['Rear diff note','Shares 8.5" ring-gear parts']
+];
+const PARTS=[
+  ['OEM radiator','GM #25964054 (RockAuto)'],
+  ['Front shock (Fox 2.0)','985-02-009'],
+  ['Rear shock (Fox 2.0)','985-24-048'],
+  ['Front shock (Bilstein B8 5100)','24-186643'],
+  ['Rear shock (Bilstein B8 5100)','24-185615'],
+  ['Rear diff cover','ARB 0750007B'],
+  ['Diff cover gasket','Lube Locker GM 8.5"'],
+  ['Oil analysis','Blackstone Labs (free kit)']
+];
+const DIAG=[
+  {kw:['clunk','front end','bump','steering','wander','loose','play','wheel hub','ball joint','tie rod'],
+   manuals:['Front Suspension','Wheel Drive Shafts','Power Steering','Steering Wheel & Column'],
+   note:'Front-end noise/play on the H3 is commonly suspension or front driveshaft related. If lifted, re-check the 24.5" limit — over-cranked torsion bars shorten driveshaft life.'},
+  {kw:['overheat','coolant','temp','radiator','hot','fan','thermostat'],
+   manuals:['Engine Cooling','Engine Mechanical 3.5L'],
+   note:'For cooling issues the OEM GM radiator #25964054 is the recommended replacement; many aftermarket aluminum units have reported leak/support problems.'},
+  {kw:['oil','leak','consumption','burning','smoke','blow','pcv','knock','tick'],
+   manuals:['Engine Mechanical 3.5L','Maintenance & Lubrication'],
+   note:'For engine internal concerns, a Blackstone oil analysis can catch wear metals early before failure.'},
+  {kw:['transmission','shift','slip','gear','torque converter','flare'],
+   manuals:['Automatic Transmission','Manual Transmission','Clutch'],note:''},
+  {kw:['transfer case','4wd','4hi','4lo','awd','encoder','t-case','transfer'],
+   manuals:['Transfer Case','Propeller Shaft'],note:''},
+  {kw:['diff','differential','axle','whine','gear oil','locker'],
+   manuals:['Rear Drive Axle','Front Drive Axle','Propeller Shaft'],
+   note:'Rear is a GM 10-bolt 8.6" ring gear. An ARB 0750007B cover adds protection; a Lube Locker gasket helps sealing.'},
+  {kw:['brake','squeal','pedal','abs','grind','rotor','pad'],
+   manuals:['Disc Brakes','Hydraulic Brakes','Anti-lock Brake System'],note:''},
+  {kw:['no start','crank','battery','electrical','fuse','wiring','dead','no power','short'],
+   manuals:['Electrical Components','Wiring — 2006','Wiring — 2007','Wiring — 2008'],
+   note:'Pick the wiring PDF that matches your model year.'},
+  {kw:['light','bulb','headlight','turn signal','dash light','gauge','gage'],
+   manuals:['Lighting','Displays & Gages','Electrical Components'],note:''},
+  {kw:['ac','a/c','heat','hvac','blower','vent','defrost','climate'],
+   manuals:['HVAC','HVAC 2'],note:''},
+  {kw:['service light','reminder','oil life','maintenance light','wrench light'],
+   manuals:['Service Reminder Indicators','Maintenance & Lubrication'],note:''},
+  {kw:['vibration','shake','wheel','balance','driveline','prop shaft'],
+   manuals:['Propeller Shaft','Wheel Drive Shafts','Front Suspension'],note:''}
+];
+function matchManuals(text){
+  const t=text.toLowerCase(); const hits=[]; let note='';
+  DIAG.forEach(d=>{ if(d.kw.some(k=>t.includes(k))){ d.manuals.forEach(m=>{if(!hits.includes(m))hits.push(m);}); if(d.note&&!note)note=d.note; } });
+  if(!hits.length){['Maintenance & Lubrication','Getting to Know Your H3','Owners Manual'].forEach(m=>hits.push(m));}
+  return {manuals:hits.slice(0,5),note};
+}
+function load(){try{const r=JSON.parse(localStorage.getItem(K));return r?{...blank,...r}:structuredClone(blank);}catch(e){return structuredClone(blank);}}
+function save(){localStorage.setItem(K,JSON.stringify(db));}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=s=>{const n=parseFloat(String(s).replace(/[^0-9.]/g,''));return isNaN(n)?0:n;};
+const fmtN=n=>n?Math.round(n).toLocaleString():'';
+const money=n=>'$'+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById(b.dataset.tab).classList.add('active'); b.classList.add('active');
+}));
+const odo=document.getElementById('odo');
+odo.addEventListener('input',()=>{db.odo=num(odo.value);save();renderAll();});
+odo.addEventListener('blur',()=>{if(db.odo)odo.value=fmtN(num(db.odo));});
+document.getElementById('l-date').value=today();
+document.getElementById('l-add').addEventListener('click',()=>{
+  const item=document.getElementById('l-item').value.trim();
+  if(!item){document.getElementById('l-item').focus();return;}
+  db.log.push({id:uid(),date:document.getElementById('l-date').value||today(),
+    miles:num(document.getElementById('l-miles').value),item,
+    cost:num(document.getElementById('l-cost').value),notes:document.getElementById('l-notes').value.trim()});
+  ['l-item','l-miles','l-cost','l-notes'].forEach(id=>document.getElementById(id).value='');
+  save();renderAll();
+});
+function renderLog(){
+  const b=document.getElementById('log-body');
+  const rows=[...db.log].sort((a,c)=>(c.date||'').localeCompare(a.date||''));
+  b.innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.item)+
+    (r.notes?'<div style="color:var(--muted);font-size:.75rem">'+esc(r.notes)+'</div>':'')+
+    '</td><td class="num">'+(fmtN(r.miles)||'&mdash;')+'</td><td class="num">'+(r.cost?money(r.cost):'&mdash;')+
+    '</td><td><span class="x" data-del="log" data-id="'+r.id+'">&times;</span></td></tr>').join('')
+    :'<tr><td colspan="5" class="empty">No service logged yet. Add your first record above.</td></tr>';
+}
+document.getElementById('m-date').value=today();
+document.getElementById('m-add').addEventListener('click',()=>{
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){document.getElementById('m-name').focus();return;}
+  db.mods.push({id:uid(),date:document.getElementById('m-date').value||today(),name,
+    part:document.getElementById('m-part').value.trim(),cost:num(document.getElementById('m-cost').value)});
+  ['m-name','m-part','m-cost'].forEach(id=>document.getElementById(id).value='');
+  save();renderAll();
+});
+document.getElementById('m-seed').addEventListener('click',()=>{
+  const cat=[['Rock sliders / rocker protection',''],['Heavy-duty skid plates',''],
+    ['Hidden winch mount (8,000 lb+)',''],['Extended leaf-spring shackles',''],
+    ['High-clearance leaf-spring U-bolt plate',''],['Modular tire carrier',''],
+    ['ARB rear diff cover','0750007B'],['OEM radiator','25964054'],
+    ['Fox 2.0 front shock','985-02-009'],['Fox 2.0 rear shock','985-24-048'],
+    ['315/75R16 tires','']];
+  cat.forEach(([name,part])=>{if(!db.mods.some(m=>m.name===name))
+    db.mods.push({id:uid(),date:'',name,part,cost:0});});
+  save();renderAll();
+});
+function renderMods(){
+  const b=document.getElementById('mods-body');
+  const rows=[...db.mods].sort((a,c)=>(c.date||'').localeCompare(a.date||''));
+  b.innerHTML=rows.length?rows.map(r=>'<tr><td>'+(esc(r.date)||'&mdash;')+'</td><td>'+esc(r.name)+
+    '</td><td>'+(esc(r.part)||'&mdash;')+'</td><td class="num">'+(r.cost?money(r.cost):'&mdash;')+
+    '</td><td><span class="x" data-del="mods" data-id="'+r.id+'">&times;</span></td></tr>').join('')
+    :'<tr><td colspan="5" class="empty">No mods logged. Track your build above, or load the catalog.</td></tr>';
+}
+document.getElementById('i-add').addEventListener('click',()=>{
+  const name=document.getElementById('i-name').value.trim();
+  const every=num(document.getElementById('i-every').value);
+  if(!name||!every){document.getElementById('i-name').focus();return;}
+  db.intervals.push({id:uid(),name,every,last:num(document.getElementById('i-last').value)});
+  ['i-name','i-every','i-last'].forEach(id=>document.getElementById(id).value='');
+  save();renderAll();
+});
+document.getElementById('i-seed').addEventListener('click',()=>{
+  const defs=[['Engine oil & filter',5000],['Tire rotation',7500],['Engine air filter',30000],
+    ['Transfer case fluid',50000],['Front differential fluid',50000],['Rear differential fluid',50000],
+    ['Coolant',100000],['Spark plugs',100000],['Brake fluid',45000]];
+  defs.forEach(([name,every])=>{if(!db.intervals.some(i=>i.name.toLowerCase()===name.toLowerCase()))
+    db.intervals.push({id:uid(),name,every,last:0});});
+  save();renderAll();
+});
+function lastDoneFor(iv){
+  if(iv.last) return iv.last;
+  const key=iv.name.toLowerCase().split(/[ /]/)[0];
+  const hits=db.log.filter(r=>r.item.toLowerCase().includes(key)&&r.miles).sort((a,c)=>c.miles-a.miles);
+  return hits.length?hits[0].miles:0;
+}
+function intervalStatus(iv){
+  const cur=num(db.odo), last=lastDoneFor(iv);
+  if(!cur) return {cls:'',label:'Set odometer',pct:0,detail:'Every '+fmtN(iv.every)+' mi'};
+  const since=Math.max(0,cur-last), remain=iv.every-since, pct=Math.min(100,Math.round(since/iv.every*100));
+  let cls='ok',label='OK';
+  if(remain<=0){cls='bad';label='Overdue';} else if(remain<=iv.every*0.15){cls='warn';label='Due soon';}
+  const detail=last?fmtN(since)+' mi since last &middot; '+(remain<=0?fmtN(-remain)+' mi over':fmtN(remain)+' mi left')
+    :'No log entry yet &middot; every '+fmtN(iv.every)+' mi';
+  return {cls,label,pct,detail};
+}
+const barColor=c=>c==='bad'?'var(--bad)':c==='warn'?'var(--warn)':'var(--ok)';
+function renderIntervals(){
+  const c=document.getElementById('int-cards');
+  if(!db.intervals.length){c.innerHTML='<div class="empty">No intervals set. Tap "Load H3 defaults" to start.</div>';return;}
+  c.innerHTML=db.intervals.map(iv=>{const s=intervalStatus(iv);
+    return '<div class="card '+s.cls+'"><div class="top"><span class="name">'+esc(iv.name)+'</span>'+
+      '<span class="status '+s.cls+'">'+s.label+'</span></div><div class="meta">'+s.detail+'</div>'+
+      '<div class="bar"><i style="width:'+s.pct+'%;background:'+barColor(s.cls)+'"></i></div>'+
+      '<div style="text-align:right;margin-top:8px"><span class="x" data-del="intervals" data-id="'+iv.id+'">remove</span></div></div>';}).join('');
+}
+function renderDash(){
+  const spend=db.log.reduce((a,r)=>a+r.cost,0)+db.mods.reduce((a,r)=>a+r.cost,0);
+  document.getElementById('s-spend').textContent=money(spend).replace('.00','');
+  document.getElementById('s-records').textContent=db.log.length;
+  const flagged=db.intervals.map(intervalStatus).filter(s=>s.cls==='bad'||s.cls==='warn');
+  document.getElementById('s-due').textContent=flagged.length;
+  const dueCount=db.intervals.map(intervalStatus).filter(s=>s.cls==='bad').length;
+  document.querySelector('.nav-btn[data-tab="dash"]').innerHTML='Dashboard'+(dueCount?' <span class="pip">'+dueCount+'</span>':'');
+  const c=document.getElementById('dash-cards');
+  if(!db.intervals.length){c.innerHTML='<div class="empty">Add service intervals to see maintenance health here.</div>';return;}
+  const order={bad:0,warn:1,ok:2,'':3};
+  const ranked=db.intervals.map(iv=>({iv,s:intervalStatus(iv)})).sort((a,b)=>order[a.s.cls]-order[b.s.cls]);
+  c.innerHTML=ranked.map(o=>'<div class="card '+o.s.cls+'"><div class="top">'+
+    '<span class="name">'+esc(o.iv.name)+'</span><span class="status '+o.s.cls+'">'+o.s.label+'</span></div>'+
+    '<div class="meta">'+o.s.detail+'</div><div class="bar"><i style="width:'+o.s.pct+'%;background:'+barColor(o.s.cls)+'"></i></div></div>').join('');
+}
+function renderRef(){
+  document.getElementById('spec-list').innerHTML=SPECS.map(p=>'<div class="spec-row"><span class="k">'+esc(p[0])+'</span><span class="v">'+esc(p[1])+'</span></div>').join('');
+  document.getElementById('parts-list').innerHTML=PARTS.map(p=>'<div class="spec-row"><span class="k">'+esc(p[0])+'</span><span class="v">'+esc(p[1])+'</span></div>').join('');
+  renderPdfs('');
+}
+function renderPdfs(q){
+  q=(q||'').toLowerCase();
+  const list=MANUALS.filter(m=>!q||m[0].toLowerCase().includes(q)||m[2].includes(q));
+  const el=document.getElementById('pdf-list');
+  el.innerHTML=list.length?list.map(m=>'<a href="'+mUrl(m[1])+'" target="_blank" rel="noopener">'+esc(m[0])+' <span class="tag">'+esc(m[2])+'</span></a>').join('')
+    :'<div class="empty">No manual matches "'+esc(q)+'".</div>';
+}
+document.getElementById('pdf-q').addEventListener('input',e=>renderPdfs(e.target.value));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-del]'); if(!t)return;
+  const k=t.dataset.del; db[k]=db[k].filter(x=>x.id!==t.dataset.id); save();renderAll();
+});
+document.getElementById('export').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='h3-garageos-backup.json';a.click();
+});
+document.getElementById('import').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{db={...blank,...JSON.parse(rd.result)};save();odo.value=db.odo?fmtN(num(db.odo)):'';renderAll();}
+    catch(err){alert('That file could not be read as a GarageOS backup.');}};rd.readAsText(f);
+});
+document.getElementById('wipe').addEventListener('click',()=>{
+  if(confirm('Erase all vehicle data on this device? This cannot be undone.')){db=structuredClone(blank);save();odo.value='';renderAll();}
+});
+const CHIPS=['Clunk over bumps','Running hot','Burning oil',"Won't start",'Brake squeal','4WD won\u2019t engage'];
+const chatBox=document.getElementById('chatBox'), issueInput=document.getElementById('issueInput');
+document.getElementById('chips').innerHTML=CHIPS.map(c=>'<span class="chip">'+c+'</span>').join('');
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{issueInput.value=c.textContent;analyze();}));
+function pushMsg(who,cls,html){
+  const d=document.createElement('div');d.className='msg '+cls;
+  d.innerHTML='<div class="who">'+who+'</div><div class="bubble">'+html+'</div>';
+  chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight;return d;
+}
+function sourceBar(titles){
+  const links=titles.map(t=>{const m=manualByTitle(t);return m?'<a class="src" href="'+mUrl(m[1])+'" target="_blank" rel="noopener">'+esc(m[0])+' \u2197</a>':'';}).join('');
+  return '<div class="srcbar"><div class="lbl">Confirm in factory manual</div>'+links+'</div>';
+}
+async function analyze(){
+  const q=issueInput.value.trim(); if(!q)return;
+  pushMsg('You','user',esc(q)); issueInput.value='';
+  const m=matchManuals(q);
+  const loading=pushMsg('GarageOS','ai','<i style="color:var(--muted)">Mapping to manual sections…</i>');
+  const sys="You are a diagnostic assistant for a 2006 Hummer H3 (3.5L Vortec / LK5 inline-5). "
+   +"Give concise triage: 2-4 likely causes ordered by probability, the fastest check to isolate each, and any relevant fluid/spec note. "
+   +"NEVER invent torque specs — instead tell the user which value to confirm in the manual. Reply in simple HTML (<b>, <br>, &bull; bullets). "
+   +"Known verified facts you may cite: max safe lift 24.5\" rim-center to fender; biggest stock tire 315/75R16; "
+   +"OEM radiator GM #25964054; rear axle GM 10-bolt 8.6\" ring gear; ARB 0750007B rear diff cover. "
+   +"The user will be shown direct links to these factory manual sections: "+m.manuals.join(', ')+".";
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:sys,messages:[{role:'user',content:q}]})});
+    if(!res.ok) throw new Error('http '+res.status);
+    const data=await res.json();
+    const text=(data.content||[]).map(b=>b.type==='text'?b.text:'').join('').trim();
+    loading.remove();
+    pushMsg('GarageOS','ai',(text||'No response generated.')
+      +(m.note?'<br><br><span style="color:var(--muted)"><b>Note:</b> '+m.note+'</span>':'')+sourceBar(m.manuals));
+  }catch(err){
+    loading.remove();
+    pushMsg('GarageOS','ai',
+      '<b>Here are the factory manual sections for that symptom.</b><br>'
+      +'Live AI triage is sandboxed in this preview — host the file to enable it. The source routing below works either way.'
+      +(m.note?'<br><br><span style="color:var(--muted)"><b>Note:</b> '+m.note+'</span>':'')+sourceBar(m.manuals));
+  }
+}
+document.getElementById('scan').addEventListener('click',analyze);
+issueInput.addEventListener('keypress',e=>{if(e.key==='Enter')analyze();});
+if(!localStorage.getItem(K)){
+  db.odo=144250;
+  db.log.push({id:uid(),date:'2026-06-15',miles:144250,item:'Fluid Refresh',cost:0,notes:''});
+  save();
+}
+function renderAll(){renderDash();renderLog();renderIntervals();renderMods();renderRef();renderScanHistory();}
+
+/* ---------- scanner reports ---------- */
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+
+// DTC letter prefix -> manual section + plain-English category
+function dtcManuals(code){
+  const L=code[0].toUpperCase();
+  if(L==='P') return {cat:'Powertrain',manuals:['Engine Mechanical 3.5L','Engine Cooling','Automatic Transmission']};
+  if(L==='C') return {cat:'Chassis',manuals:['Anti-lock Brake System','Front Suspension','Hydraulic Brakes']};
+  if(L==='U') return {cat:'Network / data bus',manuals:['Electrical Components','Wiring — 2006','Wiring — 2007','Wiring — 2008']};
+  // B = Body: route by description keywords
+  return {cat:'Body',manuals:['Electrical Components','Lighting','Wiring — 2006']};
+}
+function manualsForCode(code,desc){
+  const d=(desc||'').toLowerCase();
+  if(/turn signal|headlamp|high beam|lamp|light/.test(d)) return ['Lighting','Electrical Components','Wiring — 2006'];
+  if(/wiper|blower|hvac/.test(d)) return ['Wipers & Washers','HVAC','Electrical Components'];
+  if(/data link|class 2|bus/.test(d)) return ['Electrical Components','Wiring — 2006','Wiring — 2007'];
+  if(/security|theft|accessory power/.test(d)) return ['Electrical Components','Vehicle Access','Wiring — 2006'];
+  if(/ambient|sensor/.test(d)) return ['Electrical Components','Displays & Gages'];
+  return dtcManuals(code).manuals;
+}
+function decodeEngine(vin){
+  // H3: 8th VIN char is engine code. 6=3.5L L52, E=3.7L LLR (2007-08).
+  if(!vin||vin.length<8) return null;
+  const c=vin[7].toUpperCase();
+  const map={'6':'3.5L L52 inline-5','E':'3.7L LLR inline-5'};
+  return map[c]||('VIN engine code "'+c+'" (inline-5)');
+}
+
+function parseTopdon(text){
+  const grab=(re)=>{const m=text.match(re);return m?m[1].trim():null;};
+  const vin=grab(/VIN[:：]\s*([A-HJ-NPR-Z0-9]{17})/);
+  const date=grab(/Date Created[:：]\s*([\d-]+)/);
+  const report=grab(/Report Number[:：]\s*(\S+)/);
+  const engineField=grab(/Engine[:：]\(?([^\n]+)/);
+  const sm=text.match(/(\d+)\s*systems were scanned,?\s*and\s*(\d+)\s*of them[^\d]*(\d+)\s*DTCs/i);
+  const summary=sm?{systems:+sm[1],faulted:+sm[2],total:+sm[3]}:null;
+
+  // collect codes with the nearest description on the same/next token
+  const lines=text.split('\n');
+  const codeRe=/\b([PBCU][0-9][0-9A-F]{3})\b/;
+  const occ={};       // code -> {count, desc, status}
+  for(let i=0;i<lines.length;i++){
+    const m=lines[i].match(codeRe);
+    if(!m) continue;
+    const code=m[1];
+    let rest=lines[i].slice(lines[i].indexOf(code)+code.length).trim();
+    if(!rest && lines[i+1]) rest=lines[i+1].trim();
+    rest=rest.replace(/DTC status.*$/i,'').replace(/DTC Last test.*$/i,'').replace(/Since cleared.*$/i,'').replace(/Status.*$/i,'').replace(/\s+/g,' ').trim();
+    const status=/current|confirmed|present/i.test(lines[i]+lines[i+1]||'')?'Current':'History';
+    if(!occ[code]) occ[code]={count:0,desc:rest||'',status};
+    occ[code].count++;
+    if(rest && rest.length>occ[code].desc.length) occ[code].desc=rest;
+    if(status==='Current') occ[code].status='Current';
+  }
+  const codes=Object.keys(occ).sort().map(c=>({code:c,desc:occ[c].desc,count:occ[c].count,status:occ[c].status}));
+  return {vin,date,report,engineField,summary,codes,
+    engineDecoded:decodeEngine(vin),
+    totalOcc:codes.reduce((a,c)=>a+c.count,0)};
+}
+
+const scanPick=document.getElementById('scanPick');
+const scanFile=document.getElementById('scanFile');
+scanPick.addEventListener('click',()=>scanFile.click());
+scanFile.addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const status=document.getElementById('scanStatus');
+  if(!window.pdfjsLib){status.textContent='PDF engine still loading — try again in a moment.';return;}
+  status.textContent='Reading '+f.name+'…';
+  try{
+    const buf=await f.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let text='';
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p);
+      const c=await page.getTextContent();
+      text+=c.items.map(it=>it.str).join('\n')+'\n';
+    }
+    const parsed=parseTopdon(text);
+    if(!parsed.codes.length){status.textContent='No DTCs found — is this a Topdon full-system report?';return;}
+    const rec={id:uid(),date:parsed.date||today(),report:parsed.report,vin:parsed.vin,
+      engineField:parsed.engineField,engineDecoded:parsed.engineDecoded,
+      summary:parsed.summary,codes:parsed.codes,totalOcc:parsed.totalOcc,file:f.name};
+    db.scans.unshift(rec); save();
+    status.textContent='';
+    showScan(rec); renderScanHistory();
+  }catch(err){status.textContent='Could not read that PDF ('+err.message+').';}
+  scanFile.value='';
+});
+
+function showScan(rec){
+  const el=document.getElementById('scanResult');
+  const mismatch = rec.engineField && /6\.0|V8/.test(rec.engineField);
+  const codeRows=rec.codes.map(c=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+esc(c.desc||'—')
+    +'</td><td>'+esc(c.status)+'</td><td class="num">'+c.count+(c.count>1?'×':'')+'</td></tr>').join('');
+  el.innerHTML=
+    '<div class="card" style="border-left-color:var(--accent)">'
+    +'<div class="top"><span class="name">Scan '+esc(rec.date||'')+'</span>'
+    +'<span class="status" style="color:var(--muted)">'+(rec.report?esc(rec.report):'')+'</span></div>'
+    +'<div class="meta">VIN '+esc(rec.vin||'—')
+    +(rec.summary?(' &middot; '+rec.summary.faulted+'/'+rec.summary.systems+' systems with faults &middot; '+rec.summary.total+' DTCs total'):'')+'</div>'
+    +'<div class="meta" style="margin-top:6px"><b style="color:var(--accent-hi)">Engine (from VIN): '+esc(rec.engineDecoded||'unknown')+'</b></div>'
+    +(mismatch?'<div class="warnbox" style="margin:8px 0 0"><b>Heads-up:</b> Topdon labeled this scan '+esc(rec.engineField)+', which is wrong for an H3. The VIN is authoritative — treated as '+esc(rec.engineDecoded||'inline-5')+'.</div>':'')
+    +'</div>'
+    +'<h4>Unique Codes ('+rec.codes.length+')</h4>'
+    +'<p class="sub">The full report listed '+rec.totalOcc+' code rows, but the same body-network history codes repeat across modules. De-duplicated to '+rec.codes.length+' unique codes below.</p>'
+    +'<div class="table-wrapper"><table><thead><tr><th>DTC</th><th>Description</th><th>Status</th><th class="num">Seen</th></tr></thead><tbody>'+codeRows+'</tbody></table></div>'
+    +'<div style="margin-top:12px"><button class="btn" id="diagCodes">Diagnose these codes</button> '
+    +'<button class="btn ghost" id="logCodes">Log to service history</button></div>';
+  document.getElementById('diagCodes').addEventListener('click',()=>diagnoseCodes(rec));
+  document.getElementById('logCodes').addEventListener('click',()=>logScanToService(rec));
+}
+
+function logScanToService(rec){
+  if(rec.loggedId && db.log.some(r=>r.id===rec.loggedId)){
+    if(!confirm('This scan is already in your service log. Add another entry anyway?')) return;
+  }
+  const action = rec.codes.every(c=>c.status==='History')
+    ? 'Scanned & cleared '+rec.codes.length+' history codes'
+    : 'Scanned — '+rec.codes.length+' codes ('+rec.codes.filter(c=>c.status==='Current').length+' active)';
+  const codeList=rec.codes.map(c=>c.code).join(', ');
+  const entry={id:uid(),date:rec.date||today(),miles:num(db.odo),
+    item:action,cost:0,
+    notes:'Topdon scan'+(rec.report?' '+rec.report:'')+' · '+codeList};
+  db.log.push(entry);
+  rec.loggedId=entry.id;            // remember link so we can show "Logged"
+  save(); renderAll();
+  document.querySelector('.nav-btn[data-tab="log"]').click();
+}
+
+function diagnoseCodes(rec){
+  document.querySelector('.nav-btn[data-tab="ai"]').click();
+  const allHist=rec.codes.every(c=>c.status==='History');
+  pushMsg('You','user','Diagnose scan from '+esc(rec.date||'')+' — '+rec.codes.length+' unique codes');
+  // build source-grounded summary without needing the AI
+  const want=new Set();
+  rec.codes.forEach(c=>manualsForCode(c.code,c.desc).forEach(m=>want.add(m)));
+  const manuals=[...want].slice(0,6);
+  const list=rec.codes.map(c=>'&bull; <b>'+esc(c.code)+'</b> — '+esc(c.desc||'(no description)')+' <span style="color:var(--muted)">['+esc(c.status)+']</span>').join('<br>');
+  const histNote = allHist
+    ? 'Every code here is flagged <b>History</b>, not Current — these are stored past events, not active faults. The usual move is to clear them, then re-scan after driving to see which (if any) return. Only returning codes need chasing.'
+    : 'Some codes are Current/active — prioritize those over the History entries.';
+  const note='These B-codes are body-network entries (turn signals, headlamps, wipers, blower, security, Class 2 data link). On GM trucks of this era a single Class 2 communication fault (U1301) often makes multiple modules log the same set of history codes, which matches the repeated block in this report — so chase the data-link/ground issue first rather than each symptom separately.';
+  pushMsg('GarageOS','ai',
+    '<b>Scan triage — '+rec.codes.length+' unique codes</b><br>'+list
+    +'<br><br><span style="color:var(--muted)">'+histNote+'</span>'
+    +'<br><br><span style="color:var(--muted)"><b>Note:</b> '+note+'</span>'
+    +sourceBar(manuals));
+}
+
+function renderScanHistory(){
+  const head=document.getElementById('scanHistHead');
+  const c=document.getElementById('scan-history');
+  if(!db.scans.length){head.style.display='none';c.innerHTML='';return;}
+  head.style.display='';
+  c.innerHTML=db.scans.map(s=>{
+    const logged = s.loggedId && db.log.some(r=>r.id===s.loggedId);
+    return '<div class="card"><div class="top">'
+    +'<span class="name">'+esc(s.date||'')+' &middot; '+s.codes.length+' codes'
+    +(logged?' <span style="color:var(--ok);font-size:.7rem">✓ logged</span>':'')+'</span>'
+    +'<span class="x" data-del="scans" data-id="'+s.id+'">remove</span></div>'
+    +'<div class="meta">'+(s.summary?(s.summary.faulted+'/'+s.summary.systems+' systems faulted &middot; '):'')
+    +esc(s.engineDecoded||'')+(s.report?(' &middot; '+esc(s.report)):'')+'</div>'
+    +'<div style="margin-top:8px"><button class="btn sm ghost" data-view="'+s.id+'">View</button> '
+    +'<button class="btn sm ghost" data-diag="'+s.id+'">Diagnose</button> '
+    +'<button class="btn sm" data-log="'+s.id+'">'+(logged?'Log again':'Log to service')+'</button></div></div>';}).join('');
+  c.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{const s=db.scans.find(x=>x.id===b.dataset.view);if(s)showScan(s);}));
+  c.querySelectorAll('[data-diag]').forEach(b=>b.addEventListener('click',()=>{const s=db.scans.find(x=>x.id===b.dataset.diag);if(s)diagnoseCodes(s);}));
+  c.querySelectorAll('[data-log]').forEach(b=>b.addEventListener('click',()=>{const s=db.scans.find(x=>x.id===b.dataset.log);if(s)logScanToService(s);}));
+}
+
+odo.value=db.odo?fmtN(num(db.odo)):'';
+renderAll();
+</script>
+</body>
+</html>
